@@ -1,40 +1,44 @@
 import request from '@/utils/request'
 
-// 查询党员列表
-export function listDangyuan(query) {
+// 查询党员基本信息列表
+export function listWisdom(query) {
   return request({
-    url: '/wisdom/index/list',
+    url: '/system/party/list',
     method: 'get',
     params: query
   })
 }
 
-export function getDangyuan(id) {
+// 查询党员基本信息详细
+export function getWisdom(id) {
   return request({
-    url: '/wisdom/index/' + id,
-    method: 'get'
+    url: '/system/party/getInfo?ids=' + id,
+    method: 'post'
   })
 }
 
-export function addDangyuan(data) {
+// 新增党员基本信息
+export function addWisdom(data) {
   return request({
-    url: '/wisdom/index',
+    url: '/system/party/add',
     method: 'post',
     data: data
   })
 }
 
-export function updateDangyuan(data) {
+// 修改党员基本信息
+export function updateWisdom(data) {
   return request({
-    url: '/wisdom/index',
-    method: 'put',
+    url: '/system/party/update',
+    method: 'post',
     data: data
   })
 }
 
-export function delDangyuan(id) {
+// 删除党员基本信息
+export function delWisdom(id) {
   return request({
-    url: '/wisdom/index/' + id,
-    method: 'delete'
+    url: '/system/party/remove?ids=' + id,
+    method: 'post'
   })
 }
