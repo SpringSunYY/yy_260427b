@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询三会一课列表
 export function listSanhui(query) {
   return request({
-    url: '/wisdom/sanhui/list',
+    url: '/system/meeting/list',
     method: 'get',
     params: query
   })
@@ -12,15 +12,15 @@ export function listSanhui(query) {
 // 查询三会一课详细
 export function getSanhui(id) {
   return request({
-    url: '/wisdom/sanhui/' + id,
-    method: 'get'
+    url: '/system/meeting/getInfo?ids=' + id,
+    method: 'post'
   })
 }
 
 // 新增三会一课
 export function addSanhui(data) {
   return request({
-    url: '/wisdom/sanhui',
+    url: '/system/meeting/add',
     method: 'post',
     data: data
   })
@@ -29,8 +29,8 @@ export function addSanhui(data) {
 // 修改三会一课
 export function updateSanhui(data) {
   return request({
-    url: '/wisdom/sanhui',
-    method: 'put',
+    url: '/system/meeting/update',
+    method: 'post',
     data: data
   })
 }
@@ -38,7 +38,7 @@ export function updateSanhui(data) {
 // 删除三会一课
 export function delSanhui(id) {
   return request({
-    url: '/wisdom/sanhui/' + id,
-    method: 'delete'
+    url: '/system/meeting/remove?ids=' + id,
+    method: 'post'
   })
 }

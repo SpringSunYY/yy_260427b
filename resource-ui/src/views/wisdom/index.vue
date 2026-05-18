@@ -200,7 +200,7 @@
         </el-form-item>
         <el-form-item label="党员照片">
           <MinIoFileUpload v-model="form" :form-data="form" photo-field="photoUrl" file-field="filePath"
-                           :readonly="isView"/>
+                           />
         </el-form-item>
         <el-divider content-position="left">党员信息</el-divider>
         <el-form-item label="所属组织" prop="organization">
