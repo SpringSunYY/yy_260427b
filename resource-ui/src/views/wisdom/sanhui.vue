@@ -114,14 +114,13 @@
         <el-form-item label="会议内容" prop="content">
           <el-input v-model="form.content" type="textarea" placeholder="请输入内容"/>
         </el-form-item>
-        <el-form-item label="主持人" prop="hostId">
+        <el-form-item label="主持人" prop="hostIdList">
           <el-select
             v-model="form.hostIdList"
             multiple
             filterable
             placeholder="请选择主持人"
             :filter-method="filterHost"
-            @focus="getPartyList"
           >
             <el-option
               v-for="item in filteredHostOptions"
@@ -139,7 +138,6 @@
             multiple
             filterable
             placeholder="请选择记录人"
-            @focus="getPartyList"
           >
             <el-option
               v-for="item in partyOptions"
@@ -157,7 +155,6 @@
             multiple
             filterable
             placeholder="请选择人员"
-            @focus="getPartyList"
           >
             <el-option
               v-for="item in partyOptions"
@@ -247,14 +244,14 @@ export default {
         content: [
           { required: true, message: "会议内容不能为空", trigger: "blur" }
         ],
-        hostId: [
+        hostIdList: [
           { required: true, message: "主持人不能为空", trigger: "blur" }
         ],
-        recordId: [
+        recordIdList: [
           { required: true, message: "记录人不能为空", trigger: "blur" }
         ],
-        personnelId: [
-          { required: true, message: "人员不能为空", trigger: "blur" }
+        partyList: [
+          { required: false, message: "人员不能为空", trigger: "blur" }
         ],
       },
       // 党员列表
@@ -334,6 +331,7 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
+      this.getPartyList();
       this.open = true;
       this.title = "添加三会一课";
     },
