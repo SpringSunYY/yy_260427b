@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询特色活动列表
 export function listTese(query) {
   return request({
-    url: '/wisdom/tese/list',
+    url: '/system/activity/list',
     method: 'get',
     params: query
   })
@@ -12,15 +12,15 @@ export function listTese(query) {
 // 查询特色活动详细
 export function getTese(id) {
   return request({
-    url: '/wisdom/tese/' + id,
-    method: 'get'
+    url: '/system/activity/getInfo?ids=' + id,
+    method: 'post'
   })
 }
 
 // 新增特色活动
 export function addTese(data) {
   return request({
-    url: '/wisdom/tese',
+    url: '/system/activity/add',
     method: 'post',
     data: data
   })
@@ -29,8 +29,8 @@ export function addTese(data) {
 // 修改特色活动
 export function updateTese(data) {
   return request({
-    url: '/wisdom/tese',
-    method: 'put',
+    url: '/system/activity/update',
+    method: 'post',
     data: data
   })
 }
@@ -38,7 +38,7 @@ export function updateTese(data) {
 // 删除特色活动
 export function delTese(id) {
   return request({
-    url: '/wisdom/tese/' + id,
-    method: 'delete'
+    url: '/system/activity/remove?ids=' + id,
+    method: 'post'
   })
 }
