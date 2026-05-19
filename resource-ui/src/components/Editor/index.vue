@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="editor-wrapper">
     <el-upload
       :action="uploadUrl"
       :before-upload="handleBeforeUpload"
@@ -14,6 +14,9 @@
     >
     </el-upload>
     <div class="editor" ref="editor" :style="styles"></div>
+    <div class="word-count" :class="{ 'is-over': wordCount > maxLength }">
+      {{ wordCount }} / {{ maxLength }}
+    </div>
   </div>
 </template>
 
@@ -52,6 +55,11 @@ export default {
       type: Number,
       default: 5,
     },
+    /* 最大输入字符数 */
+    maxLength: {
+      type: Number,
+      default: 10000,
+    },
     /* 类型（base64格式、url格式） */
     type: {
       type: String,
@@ -66,6 +74,7 @@ export default {
       },
       Quill: null,
       currentValue: "",
+      wordCount: 0,
       options: {
         theme: "snow",
         bounds: document.body,
@@ -109,6 +118,7 @@ export default {
           this.currentValue = val === null ? "" : val;
           if (this.Quill) {
             this.Quill.pasteHTML(this.currentValue);
+            this.wordCount = this.Quill.getText().trim().length;
           }
         }
       },
@@ -138,10 +148,17 @@ export default {
         });
       }
       this.Quill.pasteHTML(this.currentValue);
+      this.wordCount = this.Quill.getText().trim().length;
       this.Quill.on("text-change", (delta, oldDelta, source) => {
         const html = this.$refs.editor.children[0].innerHTML;
         const text = this.Quill.getText();
         const quill = this.Quill;
+        this.wordCount = text.trim().length;
+        if (this.wordCount > this.maxLength) {
+          this.$message.warning(`内容不能超过 ${this.maxLength} 个字符，当前已输入 ${this.wordCount} 个字符`);
+          const length = quill.getLength();
+          quill.deleteText(this.maxLength, length);
+        }
         this.currentValue = html;
         this.$emit("input", html);
         this.$emit("on-change", { html, text, quill });
@@ -268,5 +285,16 @@ export default {
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="monospace"]::before,
 .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="monospace"]::before {
   content: "等宽字体";
+}
+.word-count {
+  font-size: 12px;
+  color: #999;
+  text-align: right;
+  user-select: none;
+  padding: 4px 0;
+}
+.word-count.is-over {
+  color: #f56c6c;
+  font-weight: 500;
 }
 </style>
