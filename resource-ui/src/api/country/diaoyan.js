@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询调研过程列表
 export function listDiaoyan(query) {
   return request({
-    url: '/country/diaoyan/list',
+    url: '/village/research/list',
     method: 'get',
     params: query
   })
@@ -11,14 +11,14 @@ export function listDiaoyan(query) {
 
 export function getDiaoyan(id) {
   return request({
-    url: '/country/diaoyan/' + id,
+    url: '/village/research/getInfo?id=' + id,
     method: 'get'
   })
 }
 
 export function addDiaoyan(data) {
   return request({
-    url: '/country/diaoyan',
+    url: '/village/research/add',
     method: 'post',
     data: data
   })
@@ -26,15 +26,15 @@ export function addDiaoyan(data) {
 
 export function updateDiaoyan(data) {
   return request({
-    url: '/country/diaoyan',
-    method: 'put',
+    url: '/village/research/update',
+    method: 'post',
     data: data
   })
 }
 
 export function delDiaoyan(id) {
   return request({
-    url: '/country/diaoyan/' + id,
-    method: 'delete'
+    url: '/village/research/remove?ids=' + id,
+    method: 'post'
   })
 }
