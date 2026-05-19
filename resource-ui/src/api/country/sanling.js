@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询三零创建列表
 export function listSanling(query) {
   return request({
-    url: '/country/sanling/list',
+    url: '/village/threeZeros/list',
     method: 'get',
     params: query
   })
@@ -11,14 +11,14 @@ export function listSanling(query) {
 
 export function getSanling(id) {
   return request({
-    url: '/country/sanling/' + id,
+    url: '/village/threeZeros/getInfo?id=' + id,
     method: 'get'
   })
 }
 
 export function addSanling(data) {
   return request({
-    url: '/country/sanling',
+    url: '/village/threeZeros/add',
     method: 'post',
     data: data
   })
@@ -26,15 +26,15 @@ export function addSanling(data) {
 
 export function updateSanling(data) {
   return request({
-    url: '/country/sanling',
-    method: 'put',
+    url: '/village/threeZeros/update',
+    method: 'post',
     data: data
   })
 }
 
 export function delSanling(id) {
   return request({
-    url: '/country/sanling/' + id,
-    method: 'delete'
+    url: '/village/threeZeros/remove?ids=' + id,
+    method: 'post'
   })
 }
