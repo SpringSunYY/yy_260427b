@@ -23,7 +23,6 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['wisdom:sanhui:add']"
         >新增
         </el-button>
       </el-col>
