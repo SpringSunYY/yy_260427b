@@ -92,7 +92,7 @@
         <el-form-item label="总结内容">
           <editor v-model="form.text" :min-height="192"/>
         </el-form-item>
-        <el-form-item label="附件">
+        <el-form-item label="资料上传">
           <MinIoFileUpload v-model="form" :form-data="form" photo-field="file" file-field="filePath"/>
         </el-form-item>
       </el-form>
@@ -155,9 +155,6 @@ export default {
         ],
         people: [
           {required: true, message: "总结人不能为空", trigger: "blur"}
-        ],
-        createTime: [
-          {required: true, message: "$comment不能为空", trigger: "blur"}
         ],
       }
     };

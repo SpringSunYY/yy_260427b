@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询工作内容列表
 export function listGongzuo(query) {
   return request({
-    url: '/country/gongzuo/list',
+    url: '/village/work/list',
     method: 'get',
     params: query
   })
@@ -11,14 +11,14 @@ export function listGongzuo(query) {
 
 export function getGongzuo(id) {
   return request({
-    url: '/country/gongzuo/' + id,
+    url: '/village/work/getInfo?id=' + id,
     method: 'get'
   })
 }
 
 export function addGongzuo(data) {
   return request({
-    url: '/country/gongzuo',
+    url: '/village/work/add',
     method: 'post',
     data: data
   })
@@ -26,15 +26,15 @@ export function addGongzuo(data) {
 
 export function updateGongzuo(data) {
   return request({
-    url: '/country/gongzuo',
-    method: 'put',
+    url: '/village/work/update',
+    method: 'post',
     data: data
   })
 }
 
 export function delGongzuo(id) {
   return request({
-    url: '/country/gongzuo/' + id,
-    method: 'delete'
+    url: '/village/work/remove?ids=' + id,
+    method: 'post'
   })
 }

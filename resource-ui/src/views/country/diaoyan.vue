@@ -91,7 +91,7 @@
         <el-form-item label="总结内容">
           <editor v-model="form.text" :min-height="192"/>
         </el-form-item>
-        <el-form-item label="附件">
+        <el-form-item label="资料上传">
           <MinIoFileUpload v-model="form" :form-data="form" photo-field="file" file-field="filePath"/>
         </el-form-item>
       </el-form>
