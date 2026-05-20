@@ -5,10 +5,10 @@
       class="upload-demo"
       :action="uploadFileUrl"
       :http-request="uploadFile"
-      :multiple="true"
+      :multiple="!replaceContent"
       :limit="fileLimit"
       :on-remove="handleRemove"
-      :file-list="fileList"
+      :file-list="showFileName ? fileList : []"
       :on-exceed="handleExceed"
       :on-preview="handlePreview"
       :before-upload="beforeUpload"
@@ -30,7 +30,7 @@ export default {
   props: {
     title: {
       type: String,
-      default: "添加"
+      default: "上传文件"
     },
     ios: {
       type: Boolean,
@@ -39,7 +39,7 @@ export default {
     fileTypes: {
       type: Array,
       default: function() {
-        return ["pdf", "doc", "docx", "zip", "rar", "xls", "xlsx", "txt", "png", "jpg", "bmp", "jpeg"];
+        return ["pdf", "doc", "docx", "zip", "rar", "xls", "xlsx", "txt", "png", "jpg", "bmp", "jpeg", "gif"];
       }
     },
     value: {
@@ -53,6 +53,16 @@ export default {
       default: true
     },
     vals: {
+      type: Boolean,
+      default: false
+    },
+    // 是否显示文件名
+    showFileName: {
+      type: Boolean,
+      default: true
+    },
+    // 是否替换原内容（true=替换，false=追加）
+    replaceContent: {
       type: Boolean,
       default: false
     },
@@ -145,11 +155,22 @@ export default {
     },
     handlePreview(file) {
       var _this = this;
+      var fileName = file.names;
+      if (file.names && file.names.indexOf('/') !== -1) {
+        var match = file.names.match(/\/([^\/\?]+)(\?|$)/);
+        if (match) {
+          fileName = match[1];
+        }
+      }
+      var downloadUrl = this.downloadFileUrl;
+      if (fileName.indexOf('http') === 0) {
+        fileName = fileName.substring(fileName.lastIndexOf('/') + 1).split('?')[0];
+      }
       axios({
-        method: "get",
-        url: this.downloadFileUrl,
+        method: "post",
+        url: downloadUrl,
         headers: this.headers,
-        params: { fileName: file.names },
+        params: { fileName: fileName },
         responseType: "blob"
       }).then(function(response) {
         var blob = new Blob([response.data], { type: response.headers["content-type"] || file.type });
@@ -157,13 +178,13 @@ export default {
         var url = window.URL || window.webkitURL;
         var objectUrl = url.createObjectURL(blob);
         link.href = objectUrl;
-        link.download = file.name || file.names;
+        link.download = file.namess || file.name || fileName;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         url.revokeObjectURL(objectUrl);
       }).catch(function() {
-        _this.$message.error("预览失败");
+        _this.$message.error("下载失败");
       });
     },
     beforeRemove(file, fileList) {
@@ -199,26 +220,35 @@ export default {
         data: formData
       }).then(function(response) {
         var resData = response.data;
-        // 上传成功后，resData.data 即服务端返回的文件名路径
         if (resData && resData.code === 0) {
+          var fileName = resData.data;
           var fileItem = {
-            names: resData.data,   // 服务端返回的文件路径
-            namess: param.file.name, // 原始文件名
-            types: param.file.type,  // 文件 MIME 类型
+            names: fileName,
+            namess: param.file.name,
+            types: param.file.type,
             name: param.file.name,
             type: param.file.type,
             status: "success",
             uid: param.file.uid
           };
-          _this.fileList.push(fileItem);
+          if (_this.replaceContent) {
+            _this.fileList = [fileItem];
+          } else {
+            _this.fileList.push(fileItem);
+          }
           var fileNamesStr = _this.getFileNamesString();
+          var resultData = {
+            file: fileName,
+            files: fileNamesStr
+          };
           if (_this.formData) {
             _this.formData[_this.photoField] = fileNamesStr;
             _this.formData[_this.fileField] = _this.fileList;
             _this.$emit("input", _this.formData);
           } else {
-            _this.$emit("input", fileNamesStr);
+            _this.$emit("input", resultData);
           }
+          _this.$message.success("上传成功");
         } else {
           _this.$message.error((resData && resData.msg) || "上传失败");
         }
