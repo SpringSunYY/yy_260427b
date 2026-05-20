@@ -55,3 +55,27 @@ export function update(data) {
     data: data
   })
 }
+
+// 备份还原
+export function getBackup(query) {
+  return request({
+    url: '/village/backupAndRestore/getBackup',
+    method: 'get',
+    params: query
+  })
+}
+
+export function backup() {
+  return request({
+    url: '/village/backupAndRestore/backup',
+    method: 'get'
+  })
+}
+
+export function restore(fileName) {
+  return request({
+    url: '/village/backupAndRestore/restore',
+    method: 'get',
+    params: { fileName }
+  })
+}

@@ -1,65 +1,43 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true">
-      <el-form-item label="维护类型" prop="type">
-        <el-input
-          v-model="queryParams.type"
-          placeholder="请输入维护类型"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
+    <el-card>
+      <div class="toolbar">
+        <el-button type="primary" icon="el-icon-refresh" @click="handleBackup">备份</el-button>
+      </div>
 
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd">新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single" @click="handleUpdate">修改</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete">删除</el-button>
-      </el-col>
-    </el-row>
+      <el-table v-loading="loading" :data="dataList" border>
+        <el-table-column label="备份文件名" align="center" prop="name" />
+        <el-table-column label="操作" align="center" width="200">
+          <template slot-scope="scope">
+            <el-button type="primary" size="mini" @click="handleRestore(scope.row)">还原</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
 
-    <el-table v-loading="loading" :data="dataList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="50" align="center" />
-      <el-table-column label="维护类型" align="center" prop="type" />
-      <el-table-column label="维护内容" align="center" prop="content" show-overflow-tooltip />
-      <el-table-column label="维护时间" align="center" prop="maintenanceTime" />
-      <el-table-column label="维护人" align="center" prop="operator" />
-    </el-table>
-
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
+    </el-card>
   </div>
 </template>
 
 <script>
+import { getBackup, backup, restore } from "@/api/operation";
+
 export default {
   name: "Weihu",
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      total: 0,
+      loading: false,
       dataList: [],
+      total: 0,
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
-        type: undefined
+        pageSize: 10
       }
     };
   },
@@ -67,43 +45,46 @@ export default {
     this.getList();
   },
   methods: {
-    getList() {
+    async getList() {
       this.loading = true;
-      this.$http.get('/management/weihu/list', { params: this.queryParams }).then(res => {
-        this.dataList = res.rows;
-        this.total = res.total;
+      try {
+        const res = await getBackup(this.queryParams);
+        this.dataList = (res.rows || []).map(name => ({ name }));
+        this.total = res.total || 0;
+      } finally {
         this.loading = false;
-      });
+      }
     },
-    handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
-    },
-    resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.id);
-      this.single = selection.length !== 1;
-      this.multiple = !selection.length;
-    },
-    handleAdd() {
-      this.$router.push('/management/weihu');
-    },
-    handleUpdate(row) {
-      const id = row.id || this.ids[0];
-      this.$router.push('/management/weihu?id=' + id);
-    },
-    handleDelete(row) {
-      const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除？').then(() => {
-        return this.$http.delete('/management/weihu/' + ids);
-      }).then(() => {
+    async handleBackup() {
+      try {
+        await backup();
+        this.$message.success("备份成功");
         this.getList();
-        this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      } catch (e) {
+        this.$message.error("备份失败");
+      }
+    },
+    async handleRestore(row) {
+      try {
+        await this.$confirm('确定要还原该备份吗？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        });
+        await restore(row.name);
+        this.$message.success("还原成功");
+      } catch (e) {
+        if (e !== 'cancel') {
+          this.$message.error("还原失败");
+        }
+      }
     }
   }
 };
 </script>
+
+<style scoped>
+.toolbar {
+  margin-bottom: 15px;
+}
+</style>
