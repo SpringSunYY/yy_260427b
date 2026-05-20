@@ -38,3 +38,20 @@ export function delOperation(id) {
     method: 'delete'
   })
 }
+
+// 配置刷新频率
+export function list(query) {
+  return request({
+    url: '/village/configRefresh/list',
+    method: 'get',
+    params: query
+  })
+}
+
+export function update(data) {
+  return request({
+    url: '/village/configRefresh/update',
+    method: 'post',
+    data: data
+  })
+}
