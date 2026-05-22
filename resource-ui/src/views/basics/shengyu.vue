@@ -101,7 +101,7 @@
           <el-input v-model="form.title" placeholder="请输入栏目标题"/>
         </el-form-item>
         <el-form-item label="栏目内容" prop="text">
-          <el-input v-model="form.text" type="textarea" placeholder="请输入内容"/>
+          <editor :min-height="192" v-model="form.text"  placeholder="请输入内容"/>
         </el-form-item>
         <el-form-item label="显示">
           <el-radio-group v-model="form.status">

@@ -100,7 +100,7 @@
           <el-input v-model="form.requirement" type="textarea" placeholder="请输入内容"/>
         </el-form-item>
         <el-form-item label="会议内容" prop="content">
-          <el-input v-model="form.content" type="textarea" placeholder="请输入内容"/>
+          <editor :min-height="192" v-model="form.content" placeholder="请输入内容"/>
         </el-form-item>
         <el-form-item label="主持人" prop="hostIdList">
           <el-select

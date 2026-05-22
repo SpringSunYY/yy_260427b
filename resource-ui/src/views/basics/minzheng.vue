@@ -102,7 +102,7 @@
           </el-date-picker>
         </el-form-item>
         <el-form-item label="救助内容" prop="text">
-          <el-input v-model="form.text" type="textarea" placeholder="请输入内容"/>
+          <editor :min-height="192"  v-model="form.text" type="textarea" placeholder="请输入内容"/>
         </el-form-item>
         <el-form-item label="负责人" prop="principal">
           <el-input v-model="form.principal" placeholder="请输入负责人"/>
